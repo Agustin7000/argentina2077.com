@@ -82,11 +82,7 @@
 
 [hidden]{display:none!important}
 html:has(body.release-live){scroll-padding-top:0}
-@media(prefers-reduced-motion:no-preference){
- html:has(body.release-live){scroll-snap-type:y mandatory}
- .release-live .launch-opening,.release-live .teaser-section{scroll-snap-align:start;scroll-snap-stop:always}
- .release-live footer{scroll-snap-align:end}
-}
+
 .release-live .experience{display:block;min-height:0;padding:0;background:#080706}
 .launch-opening{position:relative;isolation:isolate;display:grid;align-items:center;min-height:100svh;padding:60px 0 84px;background:#100a08}
 .launch-opening::before,.launch-opening::after{content:'';position:absolute;inset:0;z-index:-1}
@@ -163,8 +159,20 @@ html:has(body.release-live){scroll-padding-top:0}
  .track-links{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  .track-links .launch-platform{padding-inline:7px}
 }
-@media(min-width:761px) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- html:has(body.release-live){scroll-snap-type:y proximity}
+
+/* Tarjeta de entradas debajo de Tesla Truck. */
+.show-ticket{text-align:left;position:relative;display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:16px;padding:12px 16px 12px 13px;background:linear-gradient(100deg,#260e0dfc,#120b0afc 60%);border:1px solid #8a4b43;border-left:3px solid #ed5647;box-shadow:0 14px 38px #0005}
+.show-flyer{width:64px;height:auto;display:block;border:1px solid #8a4b43}
+.show-label{color:#ff9a8e;font-size:.875rem;font-weight:750;letter-spacing:.095em;text-transform:uppercase;margin:0 0 4px}
+.show-ticket h2{margin:0;font-size:clamp(1.22rem,2.4vw,1.8rem);font-weight:850;line-height:1.1}
+.show-meta{margin:6px 0 0;color:#dbcac1;font-size:.875rem;line-height:1.35}
+.show-buy{display:grid;place-items:center;padding:12px 20px;min-height:46px;background:#db261e;color:#fff;font-size:.93rem;font-weight:900;text-align:center;white-space:nowrap}
+.show-buy:hover{background:#bc2019}
+@media(max-width:760px){
+ .show-ticket{grid-template-columns:48px minmax(0,1fr);gap:10px 12px;padding:10px}
+ .show-flyer{width:48px}
+ .show-buy{grid-column:1/-1}
+ .show-label{font-size:.8rem;letter-spacing:.055em}
 }
 </style>
 </head>
@@ -208,6 +216,15 @@ html:has(body.release-live){scroll-padding-top:0}
             <a class="launch-platform" href="https://tidal.com/track/573208511/u"><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m4 4 4 4-4 4-4-4zm8 0 4 4-4 4-4-4zm8 0 4 4-4 4-4-4zm-8 8 4 4-4 4-4-4z"/></svg>TIDAL</span></a>
             <a class="launch-platform" href="https://music.youtube.com/watch?v=CSb_Vi3T7qA"><span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><path d="m10 7.8 6.5 4.2-6.5 4.2z" fill="currentColor"/></svg>YouTube Music</span></a>
         </nav>
+      </article>
+      <article class="show-ticket" aria-labelledby="show-title">
+        <img class="show-flyer" src="./pura-vida-flyer.webp" width="64" height="80" alt="">
+        <div>
+          <p class="show-label">Presentación en vivo</p>
+          <h2 id="show-title">Pura Vida · La Plata</h2>
+          <p class="show-meta"><time datetime="2026-12-05">Sábado 5 de diciembre</time> · Medianoche</p>
+        </div>
+        <a class="show-buy" href="https://www.tikzet.com/events/fiesta-bajoduro-la-plata-pura-vida">Comprar entradas</a>
       </article>
     </div>
   </div>
@@ -281,33 +298,6 @@ function addMagneticHover(element) {
     element.style.removeProperty('--magnet-y');
   });
 }
-
-const snapMotion = matchMedia('(prefers-reduced-motion: no-preference)');
-let wheelBlockedUntil = 0;
-
-window.addEventListener('wheel', event => {
-  if (!snapMotion.matches ||
-      event.ctrlKey || event.shiftKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-
-  const now = performance.now();
-  if (now < wheelBlockedUntil) {
-    event.preventDefault();
-    wheelBlockedUntil = Math.max(wheelBlockedUntil, now + 120);
-    return;
-  }
-
-  const opening = document.getElementById('escuchar');
-  const teaser = document.getElementById('teaser');
-  const [current, destination] = event.deltaY > 0 ? [opening, teaser] : [teaser, opening];
-  const bounds = current.getBoundingClientRect();
-
-  // Keep ordinary scrolling when a section's content is taller than the screen.
-  if (Math.abs(bounds.top) > 2 || bounds.height > document.documentElement.clientHeight + 2) return;
-
-  event.preventDefault();
-  wheelBlockedUntil = now + 600;
-  destination.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}, { passive: false });
 
 document.querySelectorAll('.launch-platform, .launch-next').forEach(addMagneticHover);
 loadPlatformLinks();
